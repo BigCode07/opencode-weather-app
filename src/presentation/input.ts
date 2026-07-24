@@ -1,5 +1,5 @@
 import * as readline from "readline";
-import { DIM, RESET } from "../utils/colors";
+import { ACCENT, DIM, RESET } from "../utils/colors";
 
 let _rl: readline.Interface | null = null;
 
@@ -26,7 +26,7 @@ function getRl(): readline.Interface {
 
 export function ask(question: string): Promise<string> {
   return new Promise((resolve) => {
-    getRl().question(`${DIM}>${RESET} ${question}`, (answer) => resolve(answer.trim()));
+    getRl().question(`${ACCENT}❯${RESET} ${question}`, (answer) => resolve(answer.trim()));
   });
 }
 
@@ -41,5 +41,5 @@ export function pause(): Promise<void> {
   if (!process.stdin.isTTY) {
     return Promise.resolve();
   }
-  return ask(`${DIM}Presiona Enter para continuar...${RESET}`).then(() => {});
+  return ask(`${DIM}[Enter] continuar…${RESET}`).then(() => {});
 }

@@ -27,10 +27,10 @@ describe("printWeather", () => {
     };
     printWeather("Córdoba", data, "celsius");
     const output = logs.join("\n");
-    expect(output).toContain("Córdoba");
+    expect(output).toContain("CÓRDOBA");
     expect(output).toContain("22");
     expect(output).toContain("50%");
-    expect(output).toContain("10 km/h");
+    expect(output).toContain("10km/h");
   });
 });
 
@@ -55,7 +55,7 @@ describe("printForecast", () => {
     ];
     printForecast("Córdoba", days, "celsius");
     const output = logs.join("\n");
-    expect(output).toContain("Pronóstico 7 días");
+    expect(output).toContain("PRONÓSTICO 7 DÍAS");
     expect(output).toContain("Córdoba");
     expect(output).toContain("25");
     expect(output).toContain("15");

@@ -1,14 +1,22 @@
-import { BORDER, RESET } from "./colors";
+import { BORDER, DIM, RESET } from "./colors";
 import { PANEL_WIDTH } from "./constants";
 
 const H = "─";
+const H2 = "═";
 const V = "│";
+const V2 = "║";
 const TL = "╭";
 const TR = "╮";
 const BL = "╰";
 const BR = "╯";
+const TL2 = "╔";
+const TR2 = "╗";
+const BL2 = "╚";
+const BR2 = "╝";
 const LSEP = "├";
 const RSEP = "┤";
+const LSEP2 = "╠";
+const RSEP2 = "╣";
 
 export function top(w = PANEL_WIDTH): string {
   return `${BORDER}${TL}${H.repeat(w)}${TR}${RESET}`;
@@ -20,6 +28,26 @@ export function bottom(w = PANEL_WIDTH): string {
 
 export function sep(w = PANEL_WIDTH): string {
   return `${BORDER}${LSEP}${H.repeat(w)}${RSEP}${RESET}`;
+}
+
+export function topDouble(w = PANEL_WIDTH): string {
+  return `${BORDER}${TL2}${H2.repeat(w)}${TR2}${RESET}`;
+}
+
+export function bottomDouble(w = PANEL_WIDTH): string {
+  return `${BORDER}${BL2}${H2.repeat(w)}${BR2}${RESET}`;
+}
+
+export function sepDouble(w = PANEL_WIDTH): string {
+  return `${BORDER}${LSEP2}${H2.repeat(w)}${RSEP2}${RESET}`;
+}
+
+export function sepLabel(label: string, w = PANEL_WIDTH): string {
+  const labelVis = label.replace(/\x1b\[[0-9;]*m/g, "");
+  const pad = Math.max(0, w - labelVis.length - 2);
+  const left = Math.floor(pad / 2);
+  const right = pad - left;
+  return `${BORDER}${LSEP}${H.repeat(left)}${DIM} ${label} ${BORDER}${H.repeat(right)}${RSEP}${RESET}`;
 }
 
 export function stripAnsi(str: string): string {

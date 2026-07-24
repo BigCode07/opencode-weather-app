@@ -47,7 +47,7 @@ describe("forecastDefault", () => {
     await save({ default: "Córdoba", cities: [{ name: "Córdoba", lat: -31.4, lon: -64.1 }], unit: "celsius" });
     await forecastDefault();
     const output = logs.join("\n");
-    expect(output).toContain("Pronóstico 7 días");
+    expect(output).toContain("PRONÓSTICO 7 DÍAS");
   });
 
   test("prints error when no default city", async () => {

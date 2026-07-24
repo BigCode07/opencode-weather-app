@@ -46,7 +46,7 @@ describe("weatherDefault", () => {
     await save({ default: "Córdoba", cities: [{ name: "Córdoba", lat: -31.4, lon: -64.1 }], unit: "celsius" });
     await weatherDefault();
     const output = logs.join("\n");
-    expect(output).toContain("Córdoba");
+    expect(output).toContain("CÓRDOBA");
     expect(output).toContain("22");
   });
 
@@ -103,8 +103,8 @@ describe("weatherAll", () => {
     });
     await weatherAll();
     const output = logs.join("\n");
-    expect(output).toContain("Córdoba");
-    expect(output).toContain("Buenos Aires");
+    expect(output).toContain("CÓRDOBA");
+    expect(output).toContain("BUENOS AIRES");
   });
 
   test("prints error when no cities", async () => {

@@ -41,9 +41,9 @@ describe("printMenu", () => {
   test("outputs all menu options", () => {
     printMenu(2, "celsius");
     const output = logs.join("\n");
-    expect(output).toContain("1.");
-    expect(output).toContain("2.");
-    expect(output).toContain("9.");
+    expect(output).toContain("▸ 1");
+    expect(output).toContain("▸ 2");
+    expect(output).toContain("▸ 9");
     expect(output).toContain("Salir");
   });
 
