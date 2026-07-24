@@ -1,50 +1,56 @@
-import { BORDER, HEADER, ACCENT, DIM, TEXT, BOLD, RESET } from "../utils/colors";
+import { HEADER, ACCENT, DIM, TEXT, BOLD, RESET } from "../utils/colors";
 import { PANEL_WIDTH } from "../utils/constants";
-import { topDouble, bottomDouble, sepDouble, sepLabel, line, padVisible } from "../utils/box";
+import { sepLine, sepDotted, padVisible, visibleWidth } from "../utils/box";
+
+function center(str: string, w = PANEL_WIDTH): string {
+  const vis = visibleWidth(str);
+  const pad = Math.max(0, w - vis);
+  const left = Math.floor(pad / 2);
+  const right = pad - left;
+  return " ".repeat(left) + str + " ".repeat(right);
+}
 
 export function printHeader(): void {
   console.log();
-  console.log(topDouble());
-  const title = `  ${HEADER}${BOLD}◈  WEATHER CLI${RESET}`;
-  console.log(line(padVisible(title, PANEL_WIDTH)));
-  console.log(bottomDouble());
+  console.log(sepLine());
+  console.log(center(`${HEADER}${BOLD}WEATHER CLI${RESET}`));
+  console.log(sepLine());
   console.log();
 }
 
 export function printMenu(cityCount: number, unit: string): void {
-  console.log(topDouble());
+  console.log(sepLine());
+  console.log();
 
   // CONSULTAR
-  console.log(line(padVisible(`  ${DIM}CONSULTAR${RESET}`, PANEL_WIDTH)));
-  console.log(sepLabel("consultar", PANEL_WIDTH));
-  console.log(line(padVisible(`  ${ACCENT}▸ 1${RESET}  ${TEXT}Clima de ciudad default${RESET}`, PANEL_WIDTH)));
-  console.log(line(padVisible(`  ${ACCENT}▸ 2${RESET}  ${TEXT}Clima de todas las ciudades${RESET}  ${DIM}· ${cityCount} guardada${cityCount !== 1 ? "s" : ""}${RESET}`, PANEL_WIDTH)));
-
-  console.log(sepDouble());
+  console.log(`  ${DIM}Consultar${RESET}`);
+  console.log(sepDotted());
+  console.log(`  ${ACCENT}▸ 1${RESET}  ${TEXT}Clima de ciudad default${RESET}`);
+  console.log(`  ${ACCENT}▸ 2${RESET}  ${TEXT}Clima de todas las ciudades${RESET}  ${DIM}· ${cityCount} guardada${cityCount !== 1 ? "s" : ""}${RESET}`);
+  console.log();
 
   // GESTIONAR
-  console.log(line(padVisible(`  ${DIM}GESTIONAR${RESET}`, PANEL_WIDTH)));
-  console.log(sepLabel("gestionar", PANEL_WIDTH));
-  console.log(line(padVisible(`  ${ACCENT}▸ 3${RESET}  ${TEXT}Buscar y agregar ciudad${RESET}`, PANEL_WIDTH)));
-  console.log(line(padVisible(`  ${ACCENT}▸ 4${RESET}  ${TEXT}Eliminar ciudad${RESET}`, PANEL_WIDTH)));
-  console.log(line(padVisible(`  ${ACCENT}▸ 5${RESET}  ${TEXT}Establecer ciudad default${RESET}`, PANEL_WIDTH)));
-
-  console.log(sepDouble());
+  console.log(`  ${DIM}Gestionar${RESET}`);
+  console.log(sepDotted());
+  console.log(`  ${ACCENT}▸ 3${RESET}  ${TEXT}Buscar y agregar ciudad${RESET}`);
+  console.log(`  ${ACCENT}▸ 4${RESET}  ${TEXT}Eliminar ciudad${RESET}`);
+  console.log(`  ${ACCENT}▸ 5${RESET}  ${TEXT}Establecer ciudad default${RESET}`);
+  console.log();
 
   // PRONÓSTICO
-  console.log(line(padVisible(`  ${DIM}PRONÓSTICO${RESET}`, PANEL_WIDTH)));
-  console.log(sepLabel("pronóstico", PANEL_WIDTH));
-  console.log(line(padVisible(`  ${ACCENT}▸ 6${RESET}  ${TEXT}Pronóstico 7 días (default)${RESET}`, PANEL_WIDTH)));
-  console.log(line(padVisible(`  ${ACCENT}▸ 7${RESET}  ${TEXT}Pronóstico 7 días (todas)${RESET}  ${DIM}· ${cityCount} guardada${cityCount !== 1 ? "s" : ""}${RESET}`, PANEL_WIDTH)));
-
-  console.log(sepDouble());
+  console.log(`  ${DIM}Pronóstico${RESET}`);
+  console.log(sepDotted());
+  console.log(`  ${ACCENT}▸ 6${RESET}  ${TEXT}Pronóstico 7 días (default)${RESET}`);
+  console.log(`  ${ACCENT}▸ 7${RESET}  ${TEXT}Pronóstico 7 días (todas)${RESET}  ${DIM}· ${cityCount} guardada${cityCount !== 1 ? "s" : ""}${RESET}`);
+  console.log();
 
   // CONFIG
-  console.log(line(padVisible(`  ${DIM}CONFIGURACIÓN${RESET}`, PANEL_WIDTH)));
-  console.log(sepLabel("config", PANEL_WIDTH));
-  console.log(line(padVisible(`  ${ACCENT}▸ 8${RESET}  ${TEXT}Ajustes${RESET}  ${DIM}· ${unit.toUpperCase()}${RESET}`, PANEL_WIDTH)));
-  console.log(line(padVisible(`  ${ACCENT}▸ 9${RESET}  ${TEXT}Salir${RESET}`, PANEL_WIDTH)));
+  console.log(`  ${DIM}Configuración${RESET}`);
+  console.log(sepDotted());
+  console.log(`  ${ACCENT}▸ 8${RESET}  ${TEXT}Ajustes${RESET}  ${DIM}· ${unit.toUpperCase()}${RESET}`);
+  console.log(`  ${ACCENT}▸ 9${RESET}  ${TEXT}Salir${RESET}`);
+  console.log();
 
-  console.log(bottomDouble());
+  console.log(sepLine());
   console.log();
 }

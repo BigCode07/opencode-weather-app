@@ -18,6 +18,7 @@ const RSEP = "┤";
 const LSEP2 = "╠";
 const RSEP2 = "╣";
 
+// ───────── Simple box helpers (kept for backward compat / tests) ─────────
 export function top(w = PANEL_WIDTH): string {
   return `${BORDER}${TL}${H.repeat(w)}${TR}${RESET}`;
 }
@@ -48,6 +49,18 @@ export function sepLabel(label: string, w = PANEL_WIDTH): string {
   const left = Math.floor(pad / 2);
   const right = pad - left;
   return `${BORDER}${LSEP}${H.repeat(left)}${DIM} ${label} ${BORDER}${H.repeat(right)}${RSEP}${RESET}`;
+}
+
+// ───────── Paper Forecast separators ─────────
+export function sepLine(w = PANEL_WIDTH): string {
+  return `${BORDER}${H.repeat(w)}${RESET}`;
+}
+
+export function sepDotted(w = PANEL_WIDTH): string {
+  const pad = Math.max(0, w - 3);
+  const left = Math.floor(pad / 2);
+  const right = pad - left;
+  return `${BORDER}${H.repeat(left)} ${DIM}· ${BORDER}${H.repeat(right)}${RESET}`;
 }
 
 export function stripAnsi(str: string): string {
