@@ -1,4 +1,5 @@
 import type { WeatherData, ForecastDay } from "../types/Weather";
+import type { ForecastNotification } from "../utils/forecastMonitor";
 import { getWeatherDescription, getShortWeatherDescription } from "../utils/descriptions";
 import { getWeatherSymbol } from "../utils/symbols";
 import { getUnitSymbol } from "../utils/format";
@@ -107,4 +108,21 @@ export function printError(msg: string): void {
 
 export function printInfo(msg: string): void {
   console.log(`  ${DIM}→${RESET}  ${TEXT}${msg}${RESET}`);
+}
+
+/* ───────── Forecast Change Alert ───────── */
+export function printForecastChange(notifications: ForecastNotification[]): void {
+  console.log();
+  console.log(topDouble());
+  console.log(line(padVisible(`  ${SUCCESS}${BOLD}⚠  PRONÓSTICO ACTUALIZADO${RESET}`, PANEL_WIDTH)));
+  console.log(sepDouble());
+
+  for (const n of notifications) {
+    const timeStr = n.timestamp.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    const row = `  ${ACCENT}▸${RESET}  ${TEXT}${n.cityName}${RESET}  ${DIM}· ${timeStr}${RESET}`;
+    console.log(line(padVisible(row, PANEL_WIDTH)));
+  }
+
+  console.log(bottomDouble());
+  console.log();
 }

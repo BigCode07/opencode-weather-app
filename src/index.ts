@@ -1,6 +1,6 @@
 import { printHeader, printMenu } from "./presentation/menu";
 import { ask, pause, close } from "./presentation/input";
-import { printError } from "./presentation/output";
+import { printError, printForecastChange } from "./presentation/output";
 import { weatherDefault, weatherAll } from "./actions/getWeather";
 import { forecastDefault, forecastAll } from "./actions/getForecast";
 import { addCityFlow } from "./actions/addCity";
@@ -9,11 +9,23 @@ import { setDefaultFlow } from "./actions/setDefaultCity";
 import { settingsFlow } from "./actions/settings";
 import { getCities } from "./storage/citiesStorage";
 import { getUnit } from "./storage/settingsStorage";
+import {
+  startForecastMonitor,
+  stopForecastMonitor,
+  consumeNotifications,
+} from "./utils/forecastMonitor";
 
 async function main(): Promise<void> {
   let running = true;
+  startForecastMonitor();
 
   while (running) {
+    const notes = consumeNotifications();
+    if (notes.length > 0) {
+      printForecastChange(notes);
+      await pause();
+    }
+
     printHeader();
     const cities = await getCities();
     const unit = await getUnit();
@@ -56,6 +68,7 @@ async function main(): Promise<void> {
     if (running) await pause();
   }
 
+  stopForecastMonitor();
   close();
   console.log();
 }
