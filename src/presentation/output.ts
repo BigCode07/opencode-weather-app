@@ -27,34 +27,18 @@ function tempBgColor(temp: number, unit: string): string {
   return SURFACE;
 }
 
-/* ───────── Typewriter reveal helper ───────── */
-function isRunningInTest(): boolean {
-  try {
-    throw new Error();
-  } catch (e) {
-    return ((e as Error).stack ?? "").includes(".test.ts");
-  }
-}
-
+/* ───────── Reveal helpers (no animation) ───────── */
 export async function revealText(
   text: string,
-  delay = 12,
-  newline = true,
+  _delay = 12,
+  _newline = true,
 ): Promise<void> {
-  if (isRunningInTest() || !process.stdout.isTTY) {
-    console.log(text);
-    return;
-  }
-  for (const char of text) {
-    process.stdout.write(char);
-    await new Promise((r) => setTimeout(r, delay));
-  }
-  if (newline) process.stdout.write("\n");
+  console.log(text);
 }
 
-export async function revealLines(lines: string[], delay = 18): Promise<void> {
-  for (const line of lines) {
-    await revealText(line, delay, true);
+export async function revealLines(lines: string[], _delay = 18): Promise<void> {
+  for (const l of lines) {
+    console.log(l);
   }
 }
 
