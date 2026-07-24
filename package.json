@@ -8,7 +8,8 @@
     "build": "bun test && bun build --compile index.ts --outfile weather",
     "start": "bun run index.ts",
     "dev": "bun run index.ts --watch",
-    "test": "bun test",
+    "test": "bun test --sequential",
+    "test:watch": "bun test --watch",
     "test:coverage": "bun test --coverage"
   },
 

@@ -49,7 +49,7 @@ export async function load(): Promise<StorageData> {
   } catch {
     // archivo corrupto o inexistente
   }
-  return { ...defaultData };
+  return JSON.parse(JSON.stringify(defaultData));
 }
 
 export async function save(data: StorageData): Promise<void> {
