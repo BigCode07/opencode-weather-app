@@ -9,8 +9,26 @@ export interface StorageData {
   unit: "celsius" | "fahrenheit";
 }
 
-export const DIR = join(homedir(), ".weather-cli");
-export const FILE = join(DIR, "cities.json");
+let customDir: string | null = null;
+let customFile: string | null = null;
+
+export function setStoragePaths(dir: string, file: string): void {
+  customDir = dir;
+  customFile = file;
+}
+
+export function resetStoragePaths(): void {
+  customDir = null;
+  customFile = null;
+}
+
+export function getDir(): string {
+  return customDir ?? join(homedir(), ".weather-cli");
+}
+
+export function getFile(): string {
+  return customFile ?? join(getDir(), "cities.json");
+}
 
 export const defaultData: StorageData = {
   default: "Córdoba",
@@ -19,12 +37,12 @@ export const defaultData: StorageData = {
 };
 
 export function ensureDir(): void {
-  mkdirSync(DIR, { recursive: true });
+  mkdirSync(getDir(), { recursive: true });
 }
 
 export async function load(): Promise<StorageData> {
   try {
-    const file = Bun.file(FILE);
+    const file = Bun.file(getFile());
     if (await file.exists()) {
       return (await file.json()) as StorageData;
     }
@@ -36,5 +54,5 @@ export async function load(): Promise<StorageData> {
 
 export async function save(data: StorageData): Promise<void> {
   ensureDir();
-  await Bun.write(FILE, JSON.stringify(data, null, 2));
+  await Bun.write(getFile(), JSON.stringify(data, null, 2));
 }

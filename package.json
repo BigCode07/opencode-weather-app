@@ -5,9 +5,11 @@
   "private": true,
 
   "scripts": {
-    "build": "bun build --compile index.ts --outfile weather",
+    "build": "bun test && bun build --compile index.ts --outfile weather",
     "start": "bun run index.ts",
-    "dev":"bun run index.ts --watch"
+    "dev": "bun run index.ts --watch",
+    "test": "bun test",
+    "test:coverage": "bun test --coverage"
   },
 
   "devDependencies": {
