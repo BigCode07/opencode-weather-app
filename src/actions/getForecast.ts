@@ -11,7 +11,7 @@ export async function forecastDefault(): Promise<void> {
   }
   const unit = await getUnit();
   const data = await fetchForecast(coords.lat, coords.lon, unit);
-  printForecast(coords.name, data.daily, unit);
+  await printForecast(coords.name, data.daily, unit);
 }
 
 export async function forecastAll(): Promise<void> {
@@ -24,7 +24,7 @@ export async function forecastAll(): Promise<void> {
   for (const city of cities) {
     try {
       const data = await fetchForecast(city.lat, city.lon, unit);
-      printForecast(city.name, data.daily, unit);
+      await printForecast(city.name, data.daily, unit);
     } catch {
       printError(`No se pudo obtener el pronóstico de ${city.name}`);
     }

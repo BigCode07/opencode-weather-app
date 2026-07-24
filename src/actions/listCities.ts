@@ -4,5 +4,5 @@ import { printCityList } from "../presentation/output";
 export async function listCities(): Promise<void> {
   const cities = await getCities();
   const defaultName = await getDefaultCity();
-  printCityList(cities, defaultName);
+  await printCityList(cities, defaultName);
 }

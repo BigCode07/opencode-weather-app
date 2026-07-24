@@ -11,7 +11,7 @@ export async function weatherDefault(): Promise<void> {
   }
   const unit = await getUnit();
   const data = await fetchWeather(coords.lat, coords.lon, unit);
-  printWeather(coords.name, data, unit);
+  await printWeather(coords.name, data, unit);
 }
 
 export async function weatherAll(): Promise<void> {
@@ -24,7 +24,7 @@ export async function weatherAll(): Promise<void> {
   for (const city of cities) {
     try {
       const data = await fetchWeather(city.lat, city.lon, unit);
-      printWeather(city.name, data, unit);
+      await printWeather(city.name, data, unit);
     } catch {
       printError(`No se pudo obtener el clima de ${city.name}`);
     }

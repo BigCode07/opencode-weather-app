@@ -33,6 +33,10 @@ export async function revealText(
   delay = 12,
   newline = true,
 ): Promise<void> {
+  if (!process.stdout.isTTY) {
+    console.log(text);
+    return;
+  }
   for (const char of text) {
     process.stdout.write(char);
     await new Promise((r) => setTimeout(r, delay));
@@ -72,7 +76,7 @@ export async function printWeather(
     line(padVisible("", PANEL_WIDTH)),
     line(
       padVisible(
-        `  ${DIM}Hum${RESET} ${TEXT}${data.humidity}%${RESET}      ${DIM}Wnd${RESET} ${TEXT}${data.windSpeed} km/h${RESET}`,
+        `  ${DIM}Hum${RESET} ${TEXT}${data.humidity}%${RESET}      ${DIM}Wnd${RESET} ${TEXT}${data.windSpeed}km/h${RESET}`,
         PANEL_WIDTH,
       ),
     ),

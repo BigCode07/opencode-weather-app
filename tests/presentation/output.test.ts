@@ -18,14 +18,14 @@ describe("printWeather", () => {
     console.log = originalLog;
   });
 
-  test("outputs city name and weather data", () => {
+  test("outputs city name and weather data", async () => {
     const data: WeatherData = {
       temperature: 22,
       humidity: 50,
       windSpeed: 10,
       weatherCode: 0,
     };
-    printWeather("Córdoba", data, "celsius");
+    await printWeather("Córdoba", data, "celsius");
     const output = logs.join("\n");
     expect(output).toContain("CÓRDOBA");
     expect(output).toContain("22");
@@ -48,12 +48,12 @@ describe("printForecast", () => {
     console.log = originalLog;
   });
 
-  test("outputs forecast for all days", () => {
+  test("outputs forecast for all days", async () => {
     const days: ForecastDay[] = [
       { date: "2024-01-01", tempMax: 25, tempMin: 15, weatherCode: 0, precipitationProbability: 10 },
       { date: "2024-01-02", tempMax: 26, tempMin: 16, weatherCode: 1, precipitationProbability: 20 },
     ];
-    printForecast("Córdoba", days, "celsius");
+    await printForecast("Córdoba", days, "celsius");
     const output = logs.join("\n");
     expect(output).toContain("PRONÓSTICO 7 DÍAS");
     expect(output).toContain("Córdoba");
@@ -76,14 +76,14 @@ describe("printCityList", () => {
     console.log = originalLog;
   });
 
-  test("outputs empty list message", () => {
-    printCityList([], "Córdoba");
+  test("outputs empty list message", async () => {
+    await printCityList([], "Córdoba");
     const output = logs.join("\n");
     expect(output).toContain("No hay ciudades guardadas");
   });
 
-  test("outputs cities with default marker", () => {
-    printCityList([{ name: "Córdoba" }, { name: "Buenos Aires" }], "Córdoba");
+  test("outputs cities with default marker", async () => {
+    await printCityList([{ name: "Córdoba" }, { name: "Buenos Aires" }], "Córdoba");
     const output = logs.join("\n");
     expect(output).toContain("Córdoba");
     expect(output).toContain("Buenos Aires");

@@ -29,7 +29,7 @@ async function main(): Promise<void> {
     printHeader();
     const cities = await getCities();
     const unit = await getUnit();
-    await printMenu(cities.length, unit);
+    printMenu(cities.length, unit);
 
     const option = await ask("Selecciona una opción: ");
 
