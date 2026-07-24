@@ -2,6 +2,7 @@ import {
   printHeader,
   printMenu,
   printWeather,
+  printForecast,
   printCityList,
   printSuccess,
   printError,
@@ -12,6 +13,7 @@ import {
 import {
   searchCity,
   fetchWeather,
+  fetchForecast,
   getWeatherDescription,
 } from "./api";
 import {
@@ -52,6 +54,34 @@ async function weatherAll(): Promise<void> {
       console.log(`  ${getWeatherDescription(data.weatherCode)}`);
     } catch {
       printError(`No se pudo obtener el clima de ${city.name}`);
+    }
+  }
+}
+
+async function forecastDefault(): Promise<void> {
+  const coords = await getDefaultCoords();
+  if (!coords) {
+    printError("No hay ciudad default configurada.");
+    return;
+  }
+  const unit = await getUnit();
+  const data = await fetchForecast(coords.lat, coords.lon, unit);
+  printForecast(coords.name, data.daily, unit);
+}
+
+async function forecastAll(): Promise<void> {
+  const cities = await getCities();
+  const unit = await getUnit();
+  if (cities.length === 0) {
+    printError("No hay ciudades guardadas.");
+    return;
+  }
+  for (const city of cities) {
+    try {
+      const data = await fetchForecast(city.lat, city.lon, unit);
+      printForecast(city.name, data.daily, unit);
+    } catch {
+      printError(`No se pudo obtener el pronóstico de ${city.name}`);
     }
   }
 }
@@ -145,6 +175,12 @@ async function main(): Promise<void> {
         break;
       case "5":
         await setDefaultFlow();
+        break;
+      case "6":
+        await forecastDefault();
+        break;
+      case "7":
+        await forecastAll();
         break;
       case "8":
         await settingsFlow();

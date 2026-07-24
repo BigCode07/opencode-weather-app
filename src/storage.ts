@@ -13,8 +13,8 @@ const DIR = join(homedir(), ".weather-cli");
 const FILE = join(DIR, "cities.json");
 
 const defaultData: StorageData = {
-  default: "",
-  cities: [],
+  default: "Córdoba",
+  cities: [{ name: "Córdoba", lat: -31.40648, lon: -64.18853 }],
   unit: "celsius",
 };
 

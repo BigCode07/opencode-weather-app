@@ -17,8 +17,17 @@ interface WeatherCurrent {
   weather_code: number;
 }
 
+interface WeatherDaily {
+  time: string[];
+  weather_code: number[];
+  temperature_2m_max: number[];
+  temperature_2m_min: number[];
+  precipitation_probability_max: number[];
+}
+
 interface WeatherResponse {
   current: WeatherCurrent;
+  daily?: WeatherDaily;
 }
 
 export interface CityCoords {
@@ -32,6 +41,18 @@ export interface WeatherData {
   humidity: number;
   windSpeed: number;
   weatherCode: number;
+}
+
+export interface ForecastDay {
+  date: string;
+  tempMax: number;
+  tempMin: number;
+  weatherCode: number;
+  precipitationProbability: number;
+}
+
+export interface ForecastData {
+  daily: ForecastDay[];
 }
 
 const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
@@ -89,6 +110,34 @@ export async function fetchWeather(
     windSpeed: data.current.wind_speed_10m,
     weatherCode: data.current.weather_code,
   };
+}
+
+export async function fetchForecast(
+  lat: number,
+  lon: number,
+  unit: "celsius" | "fahrenheit"
+): Promise<ForecastData> {
+  const url =
+    `${WEATHER_URL}?latitude=${lat}&longitude=${lon}` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
+    `&forecast_days=7&timezone=auto&temperature_unit=${unit}`;
+  const res = await fetch(url);
+  const data = (await res.json()) as WeatherResponse;
+
+  if (!data.daily) {
+    throw new Error("Respuesta sin bloque daily");
+  }
+
+  const d = data.daily;
+  const days: ForecastDay[] = d.time.map((date, i) => ({
+    date,
+    tempMax: d.temperature_2m_max[i]!,
+    tempMin: d.temperature_2m_min[i]!,
+    weatherCode: d.weather_code[i]!,
+    precipitationProbability: d.precipitation_probability_max[i]!,
+  }));
+
+  return { daily: days };
 }
 
 export function getWeatherDescription(code: number): string {
