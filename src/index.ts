@@ -19,7 +19,7 @@ async function main(): Promise<void> {
     const unit = await getUnit();
     printMenu(cities.length, unit);
 
-    const option = await ask("  Selecciona una opción: ");
+    const option = await ask("Selecciona una opción: ");
 
     switch (option) {
       case "1":

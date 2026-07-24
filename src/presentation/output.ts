@@ -1,33 +1,65 @@
 import type { WeatherData, ForecastDay } from "../types/Weather";
-import { getWeatherDescription } from "../utils/descriptions";
+import { getWeatherDescription, getShortWeatherDescription } from "../utils/descriptions";
+import { getWeatherSymbol } from "../utils/symbols";
 import { getUnitSymbol } from "../utils/format";
-import { CYAN, YELLOW, GREEN, RED, BLUE, BOLD, DIM, RESET } from "../utils/colors";
-import { WEEKDAYS } from "../utils/constants";
+import { BORDER, HEADER, ACCENT, COLD, HOT, TEXT, DIM, SUCCESS, ERROR, BOLD, RESET } from "../utils/colors";
+import { WEEKDAYS, PANEL_WIDTH } from "../utils/constants";
+import { top, bottom, sep, line, padVisible } from "../utils/box";
+
+function tempColor(temp: number, unit: string): string {
+  const celsius = unit === "celsius" ? temp : ((temp - 32) * 5) / 9;
+  if (celsius <= 10) return COLD;
+  if (celsius >= 30) return HOT;
+  return ACCENT;
+}
 
 export function printWeather(cityName: string, data: WeatherData, unit: string): void {
+  const sym = getWeatherSymbol(data.weatherCode);
+  const desc = getWeatherDescription(data.weatherCode);
   const unitSymbol = getUnitSymbol(unit);
+  const tColor = tempColor(data.temperature, unit);
+
   console.log();
-  console.log(`${GREEN}${BOLD}  ${cityName}${RESET}`);
-  console.log(`  ${DIM}Temperatura:${RESET} ${YELLOW}${BOLD}${data.temperature}${unitSymbol}${RESET}`);
-  console.log(`  ${DIM}Humedad:${RESET}     ${data.humidity}%`);
-  console.log(`  ${DIM}Viento:${RESET}      ${data.windSpeed} km/h`);
+  console.log(`  ${HEADER}${BOLD}${sym}  ${cityName}${RESET}`);
+  console.log(`  ${BORDER}${"─".repeat(PANEL_WIDTH)}${RESET}`);
+  console.log(`  ${DIM}Temperatura${RESET}  ${tColor}${BOLD}${data.temperature}${unitSymbol}${RESET}`);
+  console.log(`  ${DIM}Humedad${RESET}     ${TEXT}${data.humidity}%${RESET}`);
+  console.log(`  ${DIM}Viento${RESET}      ${TEXT}${data.windSpeed} km/h${RESET}`);
+  console.log(`  ${DIM}Estado${RESET}      ${TEXT}${sym}  ${desc}${RESET}`);
+  console.log();
 }
 
 export function printForecast(cityName: string, days: ForecastDay[], unit: string): void {
   const unitSymbol = getUnitSymbol(unit);
+  const title = `${DIM}Pronóstico 7 días${RESET}  ${TEXT}· ${cityName}${RESET}`;
+
   console.log();
-  console.log(`${GREEN}${BOLD}  ${cityName}${RESET} ${DIM}— pronóstico 7 días${RESET}`);
-  console.log(`  ${CYAN}${"Fecha".padEnd(12)}${"Día".padEnd(5)}${"Clima".padEnd(24)}${"Máx".padEnd(7)}${"Mín".padEnd(7)}${"Prec."}${RESET}`);
+  console.log(top());
+  console.log(line(padVisible(`  ${title}`, PANEL_WIDTH)));
+  console.log(sep());
+
+  const hDay = `${DIM}Día${RESET}`;
+  const hWeather = `${DIM}Clima${RESET}`;
+  const hTemp = `${DIM}Temp.${RESET}`;
+  const hPrec = `${DIM}Prec.${RESET}`;
+  const headerText = `  ${hDay}         ${hWeather}          ${hTemp}       ${hPrec}`;
+  console.log(line(padVisible(headerText, PANEL_WIDTH)));
+  console.log(sep());
+
   for (const day of days) {
     const dow = WEEKDAYS[new Date(day.date + "T00:00:00").getDay()] ?? "";
-    const desc = getWeatherDescription(day.weatherCode);
-    console.log(
-      `  ${day.date} ${dow.padEnd(5)}${desc.padEnd(24)}` +
-      `${RED}${String(day.tempMax).padEnd(7)}${RESET}` +
-      `${BLUE}${String(day.tempMin).padEnd(7)}${RESET}` +
-      `${day.precipitationProbability}%`
-    );
+    const dateShort = day.date.slice(5).replace("-", "/");
+    const sym = getWeatherSymbol(day.weatherCode);
+    const shortDesc = getShortWeatherDescription(day.weatherCode);
+    const tempStr = `${ACCENT}${day.tempMax}${unitSymbol}${RESET} ${DIM}/${RESET} ${COLD}${day.tempMin}${unitSymbol}${RESET}`;
+    const precStr = `${TEXT}${day.precipitationProbability}%${RESET}`;
+
+    const row = `  ${TEXT}${dow} ${dateShort}${RESET}  ${sym} ${TEXT}${shortDesc}${RESET}  ${tempStr}  ${precStr}`;
+    console.log(line(padVisible(row, PANEL_WIDTH)));
   }
+
+  console.log(bottom());
+  console.log();
 }
 
 export function printCityList(cities: { name: string }[], defaultName: string): void {
@@ -36,16 +68,29 @@ export function printCityList(cities: { name: string }[], defaultName: string): 
     console.log(`  ${DIM}No hay ciudades guardadas.${RESET}`);
     return;
   }
+
+  console.log(top());
+  console.log(line(padVisible(`  ${HEADER}${BOLD}Ciudades guardadas${RESET}`, PANEL_WIDTH)));
+  console.log(sep());
+
   cities.forEach((c, i) => {
-    const marker = c.name === defaultName ? `${GREEN} ★ default${RESET}` : "";
-    console.log(`  ${YELLOW}${i + 1}.${RESET} ${c.name}${marker}`);
+    const marker = c.name === defaultName ? `  ${SUCCESS}★ default${RESET}` : "";
+    const row = `  ${ACCENT}${i + 1}.${RESET}  ${TEXT}${c.name}${RESET}${marker}`;
+    console.log(line(padVisible(row, PANEL_WIDTH)));
   });
+
+  console.log(bottom());
+  console.log();
 }
 
 export function printSuccess(msg: string): void {
-  console.log(`  ${GREEN}✓${RESET} ${msg}`);
+  console.log(`  ${SUCCESS}✓${RESET}  ${TEXT}${msg}${RESET}`);
 }
 
 export function printError(msg: string): void {
-  console.log(`  ${RED}✗${RESET} ${msg}`);
+  console.log(`  ${ERROR}✗${RESET}  ${TEXT}${msg}${RESET}`);
+}
+
+export function printInfo(msg: string): void {
+  console.log(`  ${DIM}→${RESET}  ${TEXT}${msg}${RESET}`);
 }

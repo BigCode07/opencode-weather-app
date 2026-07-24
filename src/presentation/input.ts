@@ -8,7 +8,7 @@ const rl = readline.createInterface({
 
 export function ask(question: string): Promise<string> {
   return new Promise((resolve) => {
-    rl.question(question, (answer) => resolve(answer.trim()));
+    rl.question(`${DIM}>${RESET} ${question}`, (answer) => resolve(answer.trim()));
   });
 }
 
@@ -17,5 +17,8 @@ export function close(): void {
 }
 
 export function pause(): Promise<void> {
-  return ask(`\n  ${DIM}Presiona Enter para continuar...${RESET}`).then(() => {});
+  if (!process.stdin.isTTY) {
+    return Promise.resolve();
+  }
+  return ask(`${DIM}Presiona Enter para continuar...${RESET}`).then(() => {});
 }

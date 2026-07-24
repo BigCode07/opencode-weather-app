@@ -1,15 +1,15 @@
 import { searchCity } from "../api/geocoding";
 import { addCity } from "../storage/citiesStorage";
 import { ask } from "../presentation/input";
-import { printSuccess, printError } from "../presentation/output";
+import { printSuccess, printError, printInfo } from "../presentation/output";
 
 export async function addCityFlow(): Promise<void> {
-  const name = await ask("  Nombre de la ciudad: ");
+  const name = await ask("Nombre de la ciudad: ");
   if (!name) {
     printError("Nombre vacío.");
     return;
   }
-  printSuccess("Buscando ciudad...");
+  printInfo("Buscando ciudad...");
   const coords = await searchCity(name);
   if (!coords) {
     printError("Ciudad no encontrada.");
