@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather CLI — El clima en tu terminal</title>
+  <meta name="description" content="Consulta el clima y pronóstico desde la terminal. Rápido, elegante, sin distracciones." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B1120;
+      --bg-elevated: #0F172A;
+      --surface: #1E293B;
+      --surface-hover: #27354f;
+      --border: #334155;
+      --border-subtle: #1e293b;
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --accent: #22C55E;
+      --accent-glow: rgba(34,197,94,0.25);
+      --cold: #38BDF8;
+      --hot: #FB7185;
+      --success: #22C55E;
+      --error: #EF4444;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --space-xs: 0.5rem;
+      --space-sm: 1rem;
+      --space-md: 1.5rem;
+      --space-lg: 2.5rem;
+      --space-xl: 4rem;
+      --space-2xl: 6rem;
+      --max-width: 1100px;
+      --transition: 200ms ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Utilities */
+    .container { width: min(92%, var(--max-width)); margin-inline: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); font-weight: 500; font-size: 0.95rem;
+      border: 1px solid transparent; cursor: pointer; transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent); color: #052e16; border-color: var(--accent);
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+    .btn-primary:hover { background: #16a34a; box-shadow: 0 0 28px rgba(34,197,94,0.35); }
+    .btn-ghost {
+      background: transparent; color: var(--text); border-color: var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface); border-color: var(--text-muted); }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11,17,32,0.75);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .site-header .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+    .nav-links { display: none; }
+    @media (min-width: 640px) {
+      .nav-links { display: flex; gap: 1.5rem; }
+      .nav-links a { font-size: 0.9rem; color: var(--text-muted); transition: color var(--transition); }
+      .nav-links a:hover { color: var(--text); }
+    }
+
+    /* Hero */
+    .hero { padding: var(--space-2xl) 0 var(--space-xl); text-align: center; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.35rem 0.9rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 0.8rem; color: var(--text-muted); margin-bottom: var(--space-md);
+    }
+    .hero-eyebrow .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em;
+      max-width: 20ch; margin-inline: auto; margin-bottom: var(--space-sm);
+      text-wrap: balance;
+    }
+    .hero h1 span { color: var(--accent); text-shadow: 0 0 24px var(--accent-glow); }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.15rem); color: var(--text-muted);
+      max-width: 52ch; margin-inline: auto; margin-bottom: var(--space-lg);
+      text-wrap: pretty;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); justify-content: center; }
+
+    /* Terminal demo */
+    .terminal-wrap { margin-top: var(--space-xl); }
+    .terminal {
+      background: #080c14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      max-width: 720px; margin-inline: auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .terminal-header {
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.9rem;
+      background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-subtle);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #eab308; }
+    .dot-green { background: #22c55e; }
+    .terminal-title { margin-left: 0.4rem; font-size: 0.75rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+    .terminal-body {
+      padding: 1.2rem 1.4rem; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 1.6; color: var(--text-muted);
+    }
+    .term-line { white-space: pre; }
+    .term-accent { color: var(--accent); }
+    .term-cold { color: var(--cold); }
+    .term-hot { color: var(--hot); }
+    .term-dim { color: var(--text-dim); }
+    .term-header { color: var(--text); font-weight: 600; }
+
+    /* Features */
+    .features { padding: var(--space-2xl) 0; }
+    .section-header { text-align: center; margin-bottom: var(--space-xl); }
+    .section-header h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.5rem; text-wrap: balance; }
+    .section-header p { color: var(--text-muted); max-width: 48ch; margin-inline: auto; text-wrap: pretty; }
+    .features-grid {
+      display: grid; gap: var(--space-md);
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+    .feature-card {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius);
+      padding: var(--space-lg); transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+    .feature-card:hover { border-color: var(--border); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+    .feature-icon {
+      width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border-subtle);
+      margin-bottom: var(--space-sm); font-size: 1.1rem;
+    }
+    .feature-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .feature-card p { font-size: 0.9rem; color: var(--text-muted); text-wrap: pretty; }
+
+    /* Pricing */
+    .pricing { padding: var(--space-2xl) 0; }
+    .pricing-grid {
+      display: grid; gap: var(--space-md);
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      max-width: 880px; margin-inline: auto;
+    }
+    .pricing-card {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius);
+      padding: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .pricing-card:hover { border-color: var(--border); }
+    .pricing-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 0 32px var(--accent-glow);
+      position: relative;
+    }
+    .pricing-card.featured::before {
+      content: "POPULAR"; position: absolute; top: -1px; right: -1px;
+      background: var(--accent); color: #052e16; font-size: 0.65rem; font-weight: 700;
+      padding: 0.25rem 0.6rem; border-bottom-left-radius: var(--radius-sm);
+      letter-spacing: 0.05em;
+    }
+    .pricing-card h3 { font-size: 1.1rem; font-weight: 600; }
+    .price { font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+    .price span { font-size: 0.9rem; color: var(--text-muted); font-weight: 400; }
+    .pricing-card ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin: 0.4rem 0; }
+    .pricing-card ul li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+    .pricing-card ul li::before { content: "✓"; color: var(--accent); font-weight: 700; }
+    .pricing-card .btn { margin-top: auto; width: 100%; }
+
+    /* CTA section */
+    .cta { padding: var(--space-2xl) 0; text-align: center; }
+    .cta-box {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius);
+      padding: var(--space-xl) var(--space-lg); max-width: 720px; margin-inline: auto;
+      position: relative; overflow: hidden;
+    }
+    .cta-box::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+      background: linear-gradient(135deg, rgba(34,197,94,0.25), transparent 50%, rgba(56,189,248,0.15));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+    }
+    .cta-box h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 700; margin-bottom: 0.6rem; text-wrap: balance; }
+    .cta-box p { color: var(--text-muted); max-width: 44ch; margin-inline: auto; margin-bottom: var(--space-md); text-wrap: pretty; }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle); padding: var(--space-lg) 0;
+      text-align: center; color: var(--text-dim); font-size: 0.85rem;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0; transform: translateY(18px);
+      transition: opacity 500ms ease, transform 500ms ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .hero-eyebrow .pulse { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="#" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        Weather CLI
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="#features">Características</a>
+        <a href="#pricing">Precio</a>
+        <a href="#cta">Descargar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="pulse" aria-hidden="true"></span>
+          Disponible para macOS, Linux y Windows
+        </div>
+        <h1>El clima en tu <span>terminal</span></h1>
+        <p>Consulta el clima actual y el pronóstico de 7 días sin salir de la consola. Rápido, elegante y sin distracciones. Para desarrolladores que valoran la eficiencia.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#cta">Descargar gratis</a>
+          <a class="btn btn-ghost" href="#features">Ver características</a>
+        </div>
+
+        <div class="terminal-wrap">
+          <div class="terminal" aria-hidden="true">
+            <div class="terminal-header">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+              <span class="terminal-title">weather — zsh</span>
+            </div>
+            <div class="terminal-body">
+              <div class="term-line term-dim">$ bun run index.ts</div>
+              <div class="term-line"></div>
+              <div class="term-line term-header">╔══════════════════════════════════════════════════╗</div>
+              <div class="term-line term-header">║  ◈  WEATHER CLI                                  ║</div>
+              <div class="term-line term-header">╚══════════════════════════════════════════════════╝</div>
+              <div class="term-line"></div>
+              <div class="term-line term-header">╔══════════════════════════════════════════════════╗</div>
+              <div class="term-line">  <span class="term-dim">CONSULTAR</span></div>
+              <div class="term-line">  <span class="term-accent">▸ 1</span>  Clima de ciudad default</div>
+              <div class="term-line">  <span class="term-accent">▸ 2</span>  Clima de todas las ciudades  <span class="term-dim">· 3 guardadas</span></div>
+              <div class="term-line term-header">╠══════════════════════════════════════════════════╣</div>
+              <div class="term-line">  <span class="term-dim">GESTIONAR</span></div>
+              <div class="term-line">  <span class="term-accent">▸ 3</span>  Buscar y agregar ciudad</div>
+              <div class="term-line">  <span class="term-accent">▸ 4</span>  Eliminar ciudad</div>
+              <div class="term-line">  <span class="term-accent">▸ 5</span>  Establecer ciudad default</div>
+              <div class="term-line term-header">╚══════════════════════════════════════════════════╝</div>
+              <div class="term-line"></div>
+              <div class="term-line term-dim">❯ Selecciona una opción: 1</div>
+              <div class="term-line"></div>
+              <div class="term-line term-header">╔══════════════════════════════════════════════════╗</div>
+              <div class="term-line term-header">║  ☀️  BUENOS AIRES                                ║</div>
+              <div class="term-line term-header">╠══════════════════════════════════════════════════╣</div>
+              <div class="term-line">     <span class="term-accent">24°C</span>  Despejado</div>
+              <div class="term-line"></div>
+              <div class="term-line">  <span class="term-dim">Hum</span> 45%      <span class="term-dim">Wnd</span> 12 km/h</div>
+              <div class="term-line term-header">╚══════════════════════════════════════════════════╝</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="features">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Diseñado para flujos de trabajo serios</h2>
+          <p>Todo lo que necesitas para consultar el clima sin interrumpir tu contexto de desarrollo.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">⚡</div>
+            <h3>Instantáneo</h3>
+            <p>Datos en tiempo real de Open-Meteo. Sin APIs de pago, sin rate limits, sin esperas.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">🌍</div>
+            <h3>Multi-ciudad</h3>
+            <p>Guarda todas las ciudades que necesites y consulta el clima de cada una con un solo comando.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">📅</div>
+            <h3>Pronóstico 7 días</h3>
+            <p>Planifica tu semana con el pronóstico extendido: temperaturas, precipitaciones y condiciones.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">🔔</div>
+            <h3>Alertas en vivo</h3>
+            <p>Monitor de fondo que detecta cambios en el pronóstico y te notifica al volver al menú.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">🌡️</div>
+            <h3>Celsius y Fahrenheit</h3>
+            <p>Cambia entre unidades sin reiniciar. La configuración persiste entre sesiones.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">🎨</div>
+            <h3>Interfaz premium</h3>
+            <p>Paletas de color adaptativas por temperatura, bordes Unicode y animaciones de entrada pulidas.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing" id="pricing">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Un precio simple</h2>
+          <p>Weather CLI es open source. Usalo gratis, o apoya el proyecto para funciones exclusivas.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="pricing-card reveal">
+            <h3>Community</h3>
+            <div class="price">$0 <span>/ para siempre</span></div>
+            <ul>
+              <li>Clima actual y pronóstico</li>
+              <li>Hasta 5 ciudades guardadas</li>
+              <li>Monitor de alertas básico</li>
+              <li>Soporte vía GitHub Issues</li>
+            </ul>
+            <a class="btn btn-ghost" href="#cta">Descargar</a>
+          </div>
+          <div class="pricing-card featured reveal">
+            <h3>Pro</h3>
+            <div class="price">$9 <span>/ una vez</span></div>
+            <ul>
+              <li>Todo lo de Community</li>
+              <li>Ciudades ilimitadas</li>
+              <li>Alertas con webhook / Slack</li>
+              <li>Exportar datos a JSON / CSV</li>
+              <li>Soporte prioritario por email</li>
+            </ul>
+            <a class="btn btn-primary" href="#cta">Comprar licencia</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="cta">
+      <div class="container">
+        <div class="cta-box reveal">
+          <h2>Empezá en 30 segundos</h2>
+          <p>Descargá el binario para tu plataforma, descomprimilo y ejecutá <code style="background:var(--surface);padding:0.15rem 0.4rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--accent);">./weather</code>. Listo.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);justify-content:center;margin-bottom:var(--space-md);">
+            <a class="btn btn-primary" href="#">Descargar para macOS</a>
+            <a class="btn btn-ghost" href="#">Linux</a>
+            <a class="btn btn-ghost" href="#">Windows</a>
+          </div>
+          <p style="font-size:0.8rem;color:var(--text-dim);">También disponible vía <code style="font-family:'JetBrains Mono',monospace;">bun install -g weather-cli</code> (próximamente)</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 Weather CLI. Open source bajo MIT License.
+    </div>
+  </footer>
+
+  <script>
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>

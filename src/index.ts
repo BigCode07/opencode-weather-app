@@ -22,14 +22,14 @@ async function main(): Promise<void> {
   while (running) {
     const notes = consumeNotifications();
     if (notes.length > 0) {
-      printForecastChange(notes);
+      await printForecastChange(notes);
       await pause();
     }
 
     printHeader();
     const cities = await getCities();
     const unit = await getUnit();
-    printMenu(cities.length, unit);
+    await printMenu(cities.length, unit);
 
     const option = await ask("Selecciona una opción: ");
 

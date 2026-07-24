@@ -3,9 +3,15 @@ import type { ForecastNotification } from "../utils/forecastMonitor";
 import { getWeatherDescription, getShortWeatherDescription } from "../utils/descriptions";
 import { getWeatherSymbol } from "../utils/symbols";
 import { getUnitSymbol } from "../utils/format";
-import { BORDER, HEADER, ACCENT, COLD, HOT, TEXT, DIM, SUCCESS, ERROR, BOLD, RESET } from "../utils/colors";
+import {
+  BORDER, HEADER, ACCENT, COLD, HOT, TEXT, DIM, SUCCESS, ERROR,
+  BOLD, RESET, SUBTLE, SURFACE, SURFACE_LIT, SURFACE_HOT,
+} from "../utils/colors";
 import { WEEKDAYS, PANEL_WIDTH } from "../utils/constants";
-import { topDouble, bottomDouble, sepDouble, sepLabel, top, bottom, sep, line, padVisible } from "../utils/box";
+import {
+  topDouble, bottomDouble, sepDouble, sepLabel, top, bottom, sep,
+  line, padVisible,
+} from "../utils/box";
 
 function tempColor(temp: number, unit: string): string {
   const celsius = unit === "celsius" ? temp : ((temp - 32) * 5) / 9;
@@ -14,50 +20,95 @@ function tempColor(temp: number, unit: string): string {
   return ACCENT;
 }
 
-/* ───────── Weather Card ───────── */
-export function printWeather(cityName: string, data: WeatherData, unit: string): void {
+function tempBgColor(temp: number, unit: string): string {
+  const celsius = unit === "celsius" ? temp : ((temp - 32) * 5) / 9;
+  if (celsius <= 10) return SURFACE_HOT;
+  if (celsius >= 30) return SURFACE_LIT;
+  return SURFACE;
+}
+
+/* ───────── Typewriter reveal helper ───────── */
+export async function revealText(
+  text: string,
+  delay = 12,
+  newline = true,
+): Promise<void> {
+  for (const char of text) {
+    process.stdout.write(char);
+    await new Promise((r) => setTimeout(r, delay));
+  }
+  if (newline) process.stdout.write("\n");
+}
+
+export async function revealLines(lines: string[], delay = 18): Promise<void> {
+  for (const line of lines) {
+    await revealText(line, delay, true);
+  }
+}
+
+/* ───────── Weather Card (Premium) ───────── */
+export async function printWeather(
+  cityName: string,
+  data: WeatherData,
+  unit: string,
+): Promise<void> {
   const sym = getWeatherSymbol(data.weatherCode);
   const desc = getWeatherDescription(data.weatherCode);
   const unitSymbol = getUnitSymbol(unit);
   const tColor = tempColor(data.temperature, unit);
+  const tBg = tempBgColor(data.temperature, unit);
 
-  console.log();
-  console.log(topDouble());
-  console.log(line(padVisible(`  ${HEADER}${BOLD}${sym}  ${cityName.toUpperCase()}${RESET}`, PANEL_WIDTH)));
-  console.log(sepDouble());
-
-  // Big centered temperature
-  const tempLine = `     ${tColor}${BOLD}${data.temperature}${unitSymbol}${RESET}  ${TEXT}${desc}${RESET}`;
-  console.log(line(padVisible(tempLine, PANEL_WIDTH)));
-  console.log(line(padVisible("", PANEL_WIDTH))); // spacer
-
-  // Data row: Humidity | Wind
-  const humidityStr = `${DIM}Hum${RESET} ${TEXT}${data.humidity}%${RESET}`;
-  const windStr = `${DIM}Wnd${RESET} ${TEXT}${data.windSpeed}km/h${RESET}`;
-  const dataRow = `  ${humidityStr}      ${windStr}`;
-  console.log(line(padVisible(dataRow, PANEL_WIDTH)));
-
-  console.log(bottomDouble());
-  console.log();
+  const lines: string[] = [
+    "",
+    topDouble(),
+    line(padVisible(`  ${HEADER}${BOLD}${sym}  ${cityName.toUpperCase()}${RESET}`, PANEL_WIDTH)),
+    sepDouble(),
+    line(
+      padVisible(
+        `     ${tBg}${BOLD}${tColor}${data.temperature}${unitSymbol}${RESET}  ${TEXT}${desc}${RESET}`,
+        PANEL_WIDTH,
+      ),
+    ),
+    line(padVisible("", PANEL_WIDTH)),
+    line(
+      padVisible(
+        `  ${DIM}Hum${RESET} ${TEXT}${data.humidity}%${RESET}      ${DIM}Wnd${RESET} ${TEXT}${data.windSpeed} km/h${RESET}`,
+        PANEL_WIDTH,
+      ),
+    ),
+    bottomDouble(),
+    "",
+  ];
+  await revealLines(lines, 16);
 }
 
-/* ───────── Forecast Table ───────── */
-export function printForecast(cityName: string, days: ForecastDay[], unit: string): void {
+/* ───────── Forecast Table (Premium) ───────── */
+export async function printForecast(
+  cityName: string,
+  days: ForecastDay[],
+  unit: string,
+): Promise<void> {
   const unitSymbol = getUnitSymbol(unit);
 
-  console.log();
-  console.log(topDouble());
-  console.log(line(padVisible(`  ${DIM}PRONÓSTICO 7 DÍAS${RESET}  ${TEXT}· ${cityName}${RESET}`, PANEL_WIDTH)));
-  console.log(sepDouble());
-
-  // Headers
-  const hDay = `${DIM}Día${RESET}`;
-  const hWeather = `${DIM}Clima${RESET}`;
-  const hTemp = `${DIM}Temp.${RESET}`;
-  const hPrec = `${DIM}Prec.${RESET}`;
-  const headerText = `  ${hDay}        ${hWeather}         ${hTemp}      ${hPrec}`;
-  console.log(line(padVisible(headerText, PANEL_WIDTH)));
-  console.log(sepLabel("", PANEL_WIDTH));
+  const header: string[] = [
+    "",
+    topDouble(),
+    line(
+      padVisible(
+        `  ${DIM}PRONÓSTICO 7 DÍAS${RESET}  ${TEXT}· ${cityName}${RESET}`,
+        PANEL_WIDTH,
+      ),
+    ),
+    sepDouble(),
+    line(
+      padVisible(
+        `  ${DIM}Día${RESET}        ${DIM}Clima${RESET}         ${DIM}Temp.${RESET}      ${DIM}Prec.${RESET}`,
+        PANEL_WIDTH,
+      ),
+    ),
+    sepLabel("", PANEL_WIDTH),
+  ];
+  await revealLines(header, 14);
 
   for (const day of days) {
     const dow = WEEKDAYS[new Date(day.date + "T00:00:00").getDay()] ?? "";
@@ -68,33 +119,40 @@ export function printForecast(cityName: string, days: ForecastDay[], unit: strin
     const precStr = `${TEXT}${day.precipitationProbability}%${RESET}`;
 
     const row = `  ${TEXT}${dow} ${dateShort}${RESET}  ${sym} ${TEXT}${padVisible(shortDesc, 10)}${RESET} ${tempStr}  ${precStr}`;
-    console.log(line(padVisible(row, PANEL_WIDTH)));
+    await revealText(line(padVisible(row, PANEL_WIDTH)), 10, true);
   }
 
-  console.log(bottomDouble());
-  console.log();
+  const footer = bottomDouble();
+  await revealText(footer, 8, true);
+  await revealText("", 8, true);
 }
 
 /* ───────── City List ───────── */
-export function printCityList(cities: { name: string }[], defaultName: string): void {
-  console.log();
+export async function printCityList(
+  cities: { name: string }[],
+  defaultName: string,
+): Promise<void> {
   if (cities.length === 0) {
-    console.log(`  ${DIM}No hay ciudades guardadas.${RESET}`);
+    await revealText(`  ${DIM}No hay ciudades guardadas.${RESET}`, 20, true);
     return;
   }
 
-  console.log(topDouble());
-  console.log(line(padVisible(`  ${HEADER}${BOLD}CIUDADES GUARDADAS${RESET}`, PANEL_WIDTH)));
-  console.log(sepDouble());
+  const lines: string[] = [
+    "",
+    topDouble(),
+    line(padVisible(`  ${HEADER}${BOLD}CIUDADES GUARDADAS${RESET}`, PANEL_WIDTH)),
+    sepDouble(),
+  ];
+  await revealLines(lines, 14);
 
-  cities.forEach((c, i) => {
+  for (const c of cities) {
     const marker = c.name === defaultName ? `  ${SUCCESS}● default${RESET}` : "";
-    const row = `  ${ACCENT}${String(i + 1).padStart(2, "0")}${RESET}  ${TEXT}${c.name}${RESET}${marker}`;
-    console.log(line(padVisible(row, PANEL_WIDTH)));
-  });
+    const row = `  ${ACCENT}${String(cities.indexOf(c) + 1).padStart(2, "0")}${RESET}  ${TEXT}${c.name}${RESET}${marker}`;
+    await revealText(line(padVisible(row, PANEL_WIDTH)), 10, true);
+  }
 
-  console.log(bottomDouble());
-  console.log();
+  await revealText(bottomDouble(), 8, true);
+  await revealText("", 8, true);
 }
 
 /* ───────── Feedback ───────── */
@@ -111,18 +169,79 @@ export function printInfo(msg: string): void {
 }
 
 /* ───────── Forecast Change Alert ───────── */
-export function printForecastChange(notifications: ForecastNotification[]): void {
-  console.log();
-  console.log(topDouble());
-  console.log(line(padVisible(`  ${SUCCESS}${BOLD}⚠  PRONÓSTICO ACTUALIZADO${RESET}`, PANEL_WIDTH)));
-  console.log(sepDouble());
+export async function printForecastChange(
+  notifications: ForecastNotification[],
+): Promise<void> {
+  const lines: string[] = [
+    "",
+    topDouble(),
+    line(
+      padVisible(
+        `  ${SUCCESS}${BOLD}⚠  PRONÓSTICO ACTUALIZADO${RESET}`,
+        PANEL_WIDTH,
+      ),
+    ),
+    sepDouble(),
+  ];
+  await revealLines(lines, 14);
 
   for (const n of notifications) {
-    const timeStr = n.timestamp.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    const timeStr = n.timestamp.toLocaleTimeString("es-ES", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     const row = `  ${ACCENT}▸${RESET}  ${TEXT}${n.cityName}${RESET}  ${DIM}· ${timeStr}${RESET}`;
-    console.log(line(padVisible(row, PANEL_WIDTH)));
+    await revealText(line(padVisible(row, PANEL_WIDTH)), 10, true);
   }
 
-  console.log(bottomDouble());
-  console.log();
+  await revealText(bottomDouble(), 8, true);
+  await revealText("", 8, true);
+}
+
+/* ───────── Search Results ───────── */
+export async function printSearchResults(
+  results: { name: string; country: string; lat: number; lon: number }[],
+): Promise<void> {
+  if (results.length === 0) {
+    printError("No se encontraron ciudades.");
+    return;
+  }
+
+  const lines: string[] = [
+    "",
+    topDouble(),
+    line(padVisible(`  ${HEADER}${BOLD}RESULTADOS DE BÚSQUEDA${RESET}`, PANEL_WIDTH)),
+    sepDouble(),
+  ];
+  await revealLines(lines, 14);
+
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i]!;
+    const row = `  ${ACCENT}${String(i + 1).padStart(2, "0")}${RESET}  ${TEXT}${r.name}${RESET}  ${DIM}(${r.country})${RESET}`;
+    await revealText(line(padVisible(row, PANEL_WIDTH)), 10, true);
+  }
+
+  await revealText(bottomDouble(), 8, true);
+  await revealText("", 8, true);
+}
+
+/* ───────── Settings Panel ───────── */
+export async function printSettings(currentUnit: string): Promise<void> {
+  const lines: string[] = [
+    "",
+    topDouble(),
+    line(padVisible(`  ${HEADER}${BOLD}AJUSTES${RESET}`, PANEL_WIDTH)),
+    sepDouble(),
+    line(
+      padVisible(
+        `  ${ACCENT}▸ 1${RESET}  ${TEXT}Unidad: ${BOLD}${currentUnit.toUpperCase()}${RESET}`,
+        PANEL_WIDTH,
+      ),
+    ),
+    line(padVisible(`  ${ACCENT}▸ 2${RESET}  ${TEXT}Cambiar unidad${RESET}`, PANEL_WIDTH)),
+    line(padVisible(`  ${ACCENT}▸ 3${RESET}  ${TEXT}Volver al menú${RESET}`, PANEL_WIDTH)),
+    bottomDouble(),
+    "",
+  ];
+  await revealLines(lines, 14);
 }
