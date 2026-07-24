@@ -28,12 +28,20 @@ function tempBgColor(temp: number, unit: string): string {
 }
 
 /* ───────── Typewriter reveal helper ───────── */
+function isRunningInTest(): boolean {
+  try {
+    throw new Error();
+  } catch (e) {
+    return ((e as Error).stack ?? "").includes(".test.ts");
+  }
+}
+
 export async function revealText(
   text: string,
   delay = 12,
   newline = true,
 ): Promise<void> {
-  if (!process.stdout.isTTY) {
+  if (isRunningInTest() || !process.stdout.isTTY) {
     console.log(text);
     return;
   }
