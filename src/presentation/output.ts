@@ -1,7 +1,7 @@
 import type { WeatherData, ForecastDay } from "../types/Weather";
 import type { ForecastNotification } from "../utils/forecastMonitor";
 import { getWeatherDescription, getShortWeatherDescription } from "../utils/descriptions";
-import { getWeatherSymbol } from "../utils/symbols";
+import { getWeatherSymbol, getWeatherArt } from "../utils/symbols";
 import { getUnitSymbol } from "../utils/format";
 import {
   BORDER, HEADER, ACCENT, COLD, HOT, TEXT, DIM, SUCCESS, ERROR,
@@ -58,33 +58,67 @@ export async function revealLines(lines: string[], delay = 18): Promise<void> {
   }
 }
 
+/* ───────── Gauge helpers ───────── */
+function buildTempGauge(celsius: number): string {
+  const blocks = Math.min(10, Math.max(0, Math.round((celsius + 10) / 5.5)));
+  const empty = 10 - blocks;
+  const color = celsius <= 10 ? COLD : celsius >= 30 ? HOT : ACCENT;
+  return `${color}${"█".repeat(blocks)}${DIM}${"░".repeat(empty)}${RESET}`;
+}
+
+function buildHumidityGauge(humidity: number): string {
+  const blocks = Math.min(8, Math.max(0, Math.round(humidity / 12.5)));
+  const empty = 8 - blocks;
+  return `${COLD}${"▓".repeat(blocks)}${DIM}${"░".repeat(empty)}${RESET}`;
+}
+
+function buildWindIndicator(speed: number): string {
+  const arrows = speed < 5 ? "►" : speed < 15 ? "►►" : speed < 30 ? "►►►" : "►►►►";
+  return `${DIM}${arrows}${RESET}`;
+}
+
+function buildArtLine(artLine: string, text: string, w = PANEL_WIDTH): string {
+  const combined = `  ${artLine}  ${text}`;
+  return line(padVisible(combined, w));
+}
+
 /* ───────── Weather Card (Premium) ───────── */
 export async function printWeather(
   cityName: string,
   data: WeatherData,
   unit: string,
 ): Promise<void> {
-  const sym = getWeatherSymbol(data.weatherCode);
+  const art = getWeatherArt(data.weatherCode);
   const desc = getWeatherDescription(data.weatherCode);
   const unitSymbol = getUnitSymbol(unit);
   const tColor = tempColor(data.temperature, unit);
-  const tBg = tempBgColor(data.temperature, unit);
+  const celsius = unit === "celsius" ? data.temperature : ((data.temperature - 32) * 5) / 9;
+
+  const tempStr = `${tColor}${BOLD}${data.temperature}${unitSymbol}${RESET}`;
+  const tempGauge = buildTempGauge(celsius);
+  const humGauge = buildHumidityGauge(data.humidity);
+  const windIndicator = buildWindIndicator(data.windSpeed);
 
   const lines: string[] = [
     "",
     topDouble(),
-    line(padVisible(`  ${HEADER}${BOLD}${sym}  ${cityName.toUpperCase()}${RESET}`, PANEL_WIDTH)),
+    line(padVisible(`  ${HEADER}${BOLD}${cityName.toUpperCase()}${RESET}`, PANEL_WIDTH)),
+    sepDouble(),
+    buildArtLine(art[0]!, "", PANEL_WIDTH),
+    buildArtLine(art[1]!, `     ${tempStr}`, PANEL_WIDTH),
+    buildArtLine(art[2]!, `  ${TEXT}${desc}${RESET}`, PANEL_WIDTH),
+    buildArtLine(art[3]!, "", PANEL_WIDTH),
+    buildArtLine(art[4]!, "", PANEL_WIDTH),
     sepDouble(),
     line(
       padVisible(
-        `     ${tBg}${BOLD}${tColor}${data.temperature}${unitSymbol}${RESET}  ${TEXT}${desc}${RESET}`,
+        `  ${DIM}Hum${RESET} ${TEXT}${data.humidity}%${RESET}  ${humGauge}  ${DIM}Wnd${RESET} ${TEXT}${data.windSpeed}km/h${RESET}  ${windIndicator}`,
         PANEL_WIDTH,
       ),
     ),
-    line(padVisible("", PANEL_WIDTH)),
     line(
       padVisible(
-        `  ${DIM}Hum${RESET} ${TEXT}${data.humidity}%${RESET}      ${DIM}Wnd${RESET} ${TEXT}${data.windSpeed}km/h${RESET}`,
+        `  ${DIM}Temp${RESET}  ${tempGauge}  ${TEXT}${Math.round(celsius)}°C${RESET}`,
         PANEL_WIDTH,
       ),
     ),
