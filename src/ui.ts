@@ -48,7 +48,7 @@ export function printWeather(cityName: string, data: WeatherData, unit: string):
   const unitSymbol = unit === "celsius" ? "°C" : "°F";
   console.log();
   console.log(`${GREEN}${BOLD}  ${cityName}${RESET}`);
-  console.log(`  ${DIM}Temperatura:${RESET} ${BOLD}${data.temperature}${unitSymbol}${RESET}`);
+  console.log(`  ${DIM}Temperatura:${RESET} ${YELLOW}${BOLD}${data.temperature}${unitSymbol}${RESET}`);
   console.log(`  ${DIM}Humedad:${RESET}     ${data.humidity}%`);
   console.log(`  ${DIM}Viento:${RESET}      ${data.windSpeed} km/h`);
 }
