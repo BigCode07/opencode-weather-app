@@ -2,11 +2,11 @@
 
 ## Project overview
 
-Weather app scaffold. Bun + TypeScript, currently at boilerplate stage (minimal `index.html` + `index.ts` that logs "Hello via Bun!").
+Weather CLI app. Bun + TypeScript, structured in layers under `src/` (actions, presentation, storage, types, api, utils).
 
 ## Runtime & package manager
 
-- **Bun** — not npm/node. Use `bun install`, `bun run`, `bun add`, etc.
+- [ ] **Bun** — not npm/node. Use `bun install`, `bun run`, `bun add`, etc.
 - `package.json` uses `"module": "index.ts"` as entry point (Bun convention).
 - Dependencies: only `@types/bun` (dev) + `typescript` (peer). No frameworks installed yet.
 
@@ -29,6 +29,7 @@ No scripts defined in `package.json`. To run:
 
 ## When modifying
 
-- Prefer editing `index.ts` and `index.html` at root.
+- Edit files inside the appropriate layer under `src/` (e.g. API logic → `src/api/`, CLI output → `src/presentation/`, user actions → `src/actions/`).
+- Keep `src/index.ts` as a thin orchestrator; business logic belongs in actions.
 - No build step — Bun executes TS natively.
 - No tests, no lint, no CI configured.
